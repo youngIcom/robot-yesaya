@@ -1,0 +1,35 @@
+class PIDController:
+    def __init__(self, kp: float, ki: float, kd: float):
+        self.kp = kp
+        self.ki = ki
+        self.kd = kd
+        self.integral = 0.0
+        self.prev_error = 0.0
+
+    def reset(self) -> None:
+        self.integral = 0.0
+        self.prev_error = 0.0
+
+    def compute(self, setpoint: float, measured: float, dt: float) -> float:
+        if dt <= 0:
+            raise ValueError("dt harus lebih besar dari 0")
+
+        error = setpoint - measured
+        self.integral += error * dt
+        derivative = (error - self.prev_error) / dt
+
+        output = (self.kp * error) + (self.ki * self.integral) + (self.kd * derivative)
+        self.prev_error = error
+        return output
+
+
+if __name__ == "__main__":
+    pid = PIDController(kp=1.2, ki=0.4, kd=0.05)
+    setpoint = 10.0
+    measured = 0.0
+    dt = 0.1
+
+    for step in range(5):
+        control = pid.compute(setpoint, measured, dt)
+        measured += control * dt  # simulasi plant sederhana
+        print(f"Step {step + 1}: output={control:.3f}, measured={measured:.3f}")
