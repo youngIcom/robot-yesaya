@@ -4,7 +4,7 @@ class PIDController:
         self.ki = ki
         self.kd = kd
         self.integral = 0.0
-        self.prev_error = float | None = None
+        self.prev_error: float | None = None
 
     def reset(self) -> None:
         self.integral = 0.0
