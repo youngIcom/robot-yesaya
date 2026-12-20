@@ -17,3 +17,9 @@ def test_reset_clears_state():
     pid.reset()
     assert pid.integral == 0.0
     assert pid.prev_error is None
+
+def test_anti_windup_clamps_integral():
+    pid = PIDController(kp=1.0, ki=1.0, kd=0.0, integral_limit=5.0)
+    for _ in range(10):
+        pid.compute(setpoint=10.0, measured=0.0, dt=1.0)
+    assert pid.integral == pytest.approx(5.0)

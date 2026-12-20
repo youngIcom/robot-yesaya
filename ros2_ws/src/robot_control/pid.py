@@ -1,8 +1,12 @@
 class PIDController:
-    def __init__(self, kp: float, ki: float, kd: float):
+    def __init__(self,kp: float,ki: float,kd: float, integral_limit: float | None = None
+    ):
+        if integral_limit is not None and integral_limit < 0:
+            raise ValueError("integral_limit harus > 0")
         self.kp = kp
         self.ki = ki
         self.kd = kd
+        self.integral_limit = integral_limit
         self.integral = 0.0
         self.prev_error: float | None = None
 
@@ -16,7 +20,10 @@ class PIDController:
 
         error = setpoint - measured
         self.integral += error * dt
+        if self.integral_limit is not None:
+            self.integral = max(-self.integral_limit, min(self.integral, self.integral_limit))
         # derivative = (error - self.prev_error) / dt
+        
         derivative = 0.0 if self.prev_error is None else (error - self.prev_error) / dt
 
         output = (self.kp * error) + (self.ki * self.integral) + (self.kd * derivative)
